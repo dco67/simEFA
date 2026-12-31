@@ -38,7 +38,9 @@ shiny::runApp("simEFA")
 
 ## Licence
 
-GPL-3.0. Voir le fichier `LICENSE`.
+Code de l’application : GPL-3.0. Voir le fichier `LICENSE`.
+
+Manuel (dossier `Manuel/`) : [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr). Vous pouvez le copier, l’adapter et le distribuer à des fins non commerciales, en citant l’auteur et en partageant vos adaptations sous la même licence.
 
 ## Auteur
 

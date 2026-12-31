@@ -17,6 +17,8 @@ language:
   callout-important-title: "Important"
 
 book:
+  sidebar:
+    header: "[🖥️ Ouvrir l’application](https://shiny.dcstats.org/simEFA/){.lien-app target=\"_blank\" style=\"display: inline-block; font-size: 1.05rem; font-weight: 600; line-height: 1.4; padding: .45rem .8rem; border-radius: .4rem; background: #0a58ca; color: #fff; text-decoration: none;\"}"
   title: "Analyse factorielle exploratoire"
   subtitle: "Manuel d’accompagnement de l’application simEFA"
   author: "Daniel Coulombe"

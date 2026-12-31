@@ -414,7 +414,20 @@ options(DT.options = list(language = list(
 # Interface utilisateur
 ui <- page_sidebar(
   fillable = FALSE,
-  title = "Analyse Factorielle Exploratoire",
+  # Lien vers le manuel
+  title = h1(class = "bslib-page-title navbar-brand titre-app", span("Analyse Factorielle Exploratoire"),
+    tags$head(tags$style(HTML("
+  a.lien-manuel { display: inline-block; padding: 8px 20px !important; border: 2px solid #0d6efd !important; border-radius: 8px !important;
+    background: #fff !important; color: #0a58ca !important; font-size: 19px; font-weight: 600; line-height: 1.4; white-space: nowrap; text-decoration: none; }
+  a.lien-manuel:hover, a.lien-manuel:focus { background: #0d6efd !important; color: #fff !important; }
+  @media (max-width: 600px) { a.lien-manuel { padding: 6px 9px !important; font-size: 16px; } }
+  .titre-app { display: flex !important; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; width: 100%; }
+  .titre-app a.lien-manuel { padding: 5px 16px !important; }
+"))),
+    tags$a("📖 Manuel", class = "lien-manuel", target = "_blank", rel = "noopener",
+      title = "Ouvrir le manuel : Analyse factorielle exploratoire",
+      href = "https://dcstats.org/simEFA/")),
+  window_title = "Analyse Factorielle Exploratoire",
   theme = bs_theme(bootswatch = "flatly"),
   useShinyjs(),
   tags$style(HTML("
@@ -4048,5 +4061,26 @@ server <- function(input, output, session) {
 
 } 
 
-shinyApp(ui, server)
+# ── Page partagée ─────────────────────────────────────────────────────────
+# Sans cela, Shiny refabrique la page entière pour chaque visiteur, ce qui fait
+# attendre une classe qui ouvre l'application en même temps. La page est ici
+# fabriquée une seule fois, puis servie à tous. En cas d'imprévu, l'application
+# revient d'elle-même au fonctionnement habituel de Shiny.
+page_partagee <- function(ui, cle = function(req) "page") {
+  pages <- new.env(parent = emptyenv())
+  function(req) {
+    k <- paste0("p_", cle(req))
+    if (is.null(pages[[k]])) {
+      contenu <- if (is.function(ui)) ui(req) else ui
+      html <- tryCatch(
+        enc2utf8(paste(get("renderPage", asNamespace("shiny"))(contenu), collapse = "\n")),
+        error = function(e) { message("Page partagée indisponible : ", conditionMessage(e)); NULL })
+      if (is.null(html) || !grepl("</html>", html, fixed = TRUE)) return(contenu)
+      pages[[k]] <- html
+    }
+    shiny::httpResponse(200L, "text/html; charset=UTF-8", pages[[k]])
+  }
+}
+
+shinyApp(page_partagee(ui), server)
 
